@@ -12,6 +12,7 @@ import {
   generateImageAsync,
   handlePersonalityImage
 } from '../services/imageService';
+import { generateAnonymousUser } from '../services/authService';
 import {
   errorResponse,
   validateInput,
@@ -367,6 +368,31 @@ export async function handleApiRequest(req: Request, measure: MeasureFunction) {
   }
 
   // Wallet authentication
+  if (req.method === 'POST' && path === '/api/auth/anonymous') {
+    try {
+        const walletAddress = await generateAnonymousUser();
+        const sessionToken = Math.random().toString(36).substring(2, 15);
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+        await measure(async () => {
+            return db.wallet_sessions.insert({
+                wallet_address: walletAddress,
+                session_token: sessionToken,
+                expires_at: expiresAt
+            });
+        }, `Create anonymous session for ${walletAddress}`);
+
+        return new Response(null, {
+        status: 302,
+        headers: {
+          'Location': `/?token=${sessionToken}`,
+        },
+      });
+    } catch (error) {
+        return errorResponse('Anonymous authentication failed', 500);
+    }
+  }
+
   if (req.method === 'POST' && path === '/api/auth/wallet') {
     try {
       const { walletAddress, signature, message } = await req.json();
@@ -412,7 +438,11 @@ export async function handleApiRequest(req: Request, measure: MeasureFunction) {
         });
       }, `Create wallet session for ${walletAddress}`);
 
-      return Response.redirect(`/?token=${sessionToken}`, 302);
+      return Response.json({
+        walletAddress: walletAddress,
+        sessionToken: sessionToken,
+        isAuthenticated: true,
+      });
     } catch (error) {
       return errorResponse('Authentication failed', 500);
     }

@@ -17,10 +17,11 @@ import { MeasureContext } from '../types';
 
 function App() {
   const { isWalletConnected, walletAddress, sessionToken, handleWalletConnect, handleSignOut, handleAnonymousConnect, isAnonymous } = useAuth(measure);
-  const { personalities, chats, loading, error, loadData, updateChats, toastMessage, showToast, hideToast } = useAppData(isWalletConnected || isAnonymous, sessionToken);
+  const { personalities, chats, loading, error, loadData, updateChats, toastMessage, showToast, hideToast, addPersonality, processPersonalities } = useAppData(isWalletConnected || isAnonymous, sessionToken);
 
   const handleCharacterCreated = (personality: Personality) => {
-    loadData(); // Reload data to get the new personality
+    const processedPersonality = processPersonalities([personality])[0];
+    addPersonality(processedPersonality);
     showToast('🎉 AI Character created successfully!');
   };
 

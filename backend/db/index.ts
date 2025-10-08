@@ -122,6 +122,19 @@ db.chats.subscribe('insert', (chat) => {
   }
 });
 
+export const getUserByWalletAddress = async (walletAddress: string) => {
+    return db.wallets.findOne({ publicKey: walletAddress });
+};
+
+export const createUser = async (walletAddress: string, secretKey?: Uint8Array) => {
+    const newUser = {
+        publicKey: walletAddress,
+        privateKey: secretKey ? Buffer.from(secretKey).toString('hex') : ''
+    };
+    await db.wallets.insert(newUser);
+    return newUser;
+};
+
 
 
 

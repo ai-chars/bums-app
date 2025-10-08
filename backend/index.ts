@@ -31,7 +31,7 @@ serve(async (req) => {
         }
       }
 
-      if (!path.includes('.')) {
+      if (!path.includes('.') && !path.startsWith('/api/')) {
         try {
           return new Response(await spa({
             entrypoint: './App.client.tsx',

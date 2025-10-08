@@ -99,6 +99,14 @@ export const useAppData = (isWalletConnected: boolean, sessionToken: string) => 
     setChats(updater);
   }, []);
 
+  const updatePersonalities = useCallback((updater: (personalities: Personality[]) => Personality[]) => {
+    setPersonalities(updater);
+  }, []);
+
+  const addPersonality = useCallback((personality: Personality) => {
+    setPersonalities(prev => [personality, ...prev]);
+  }, []);
+
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
     setTimeout(() => {
@@ -119,7 +127,10 @@ export const useAppData = (isWalletConnected: boolean, sessionToken: string) => 
     loadData,
     updateChats,
     showToast,
-    hideToast
+    hideToast,
+    addPersonality,
+    updatePersonalities,
+    processPersonalities
   };
 };
 

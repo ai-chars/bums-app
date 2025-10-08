@@ -136,10 +136,21 @@ export const useAuth = (measure: MeasureFunction) => {
   };
   const handleAnonymousConnect = () => {
     return measure(async () => {
-      setIsWalletConnected(true);
-      setIsAnonymous(true);
-      setWalletAddress('');
-      setSessionToken('');
+      try {
+        const authResponse = await fetch('/api/auth/anonymous', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+
+        if (authResponse.ok && authResponse.redirected) {
+          window.location.href = authResponse.url;
+        } else {
+          const errorText = await authResponse.text();
+          console.error('Anonymous connect failed:', errorText);
+        }
+      } catch (error) {
+        console.error('Failed to connect anonymously:', error);
+      }
     }, 'handleAnonymousConnect');
   };
 
