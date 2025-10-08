@@ -1,6 +1,6 @@
 declare global {
   interface Window {
-    solana?: any; // Provided by Phantom wallet
+    ethereum?: any; // Provided by MetaMask wallet
     SERVER_DATA?: { [key: string]: any }; // Injected by the server
   }
 }

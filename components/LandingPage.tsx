@@ -82,8 +82,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onWalletConnect, onAnonymousC
                 className="group relative inline-flex items-center space-x-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-2xl text-white font-semibold text-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/25"
               >
                 <Wallet className="w-6 h-6 group-hover:rotate-12 transition-transform duration-300" />
-                <span>Connect Wallet to Start</span>
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-400/0 to-sky-400/0 group-hover:from-blue-400/20 group-hover:to-sky-400/20 transition-all duration-300 pointer-events-none" />
+                                <span>Connect with MetaMask</span>
               </button>
               <button
                 onClick={() => measure(onAnonymousConnect, 'Continue anonymously')}
@@ -103,10 +102,9 @@ const LandingPage: React.FC<LandingPageProps> = ({ onWalletConnect, onAnonymousC
       {/* Footer */}
       <footer className="relative z-10 px-6 py-8">
         <div className="max-w-7xl mx-auto text-center">
-          <p className="text-slate-500 text-sm">
-            Built on Solana • CA: {window.SERVER_DATA.ca}
-          </p>
-        </div>
+                    <p className="text-slate-500 text-sm">
+                      Built on Binance Chain • CA: {window.SERVER_DATA.ca}
+                    </p>        </div>
       </footer>
     </div>
   );

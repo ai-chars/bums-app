@@ -1,5 +1,17 @@
 import { useState, useEffect } from 'react';
 import { MeasureFunction } from '../types';
+import { ethers } from 'ethers';
+
+const provider = new ethers.BrowserProvider(window.ethereum);
+
+async function checkMetaMask(): Promise<boolean> {
+  if (typeof window.ethereum === 'undefined') {
+    console.error('MetaMask is not installed');
+    // You might want to show a user-friendly message here
+    return false;
+  }
+  return true;
+}
 
 export const useAuth = (measure: MeasureFunction) => {
   const [isWalletConnected, setIsWalletConnected] = useState(false);
@@ -105,36 +117,48 @@ export const useAuth = (measure: MeasureFunction) => {
     }, 'handleSignOut');
   };
 
+  async function connectWallet(): Promise<ethers.Signer | null> {
+    if (!await checkMetaMask()) return null;
+
+    try {
+      // Request account access
+      const accounts = await window.ethereum.request({
+        method: 'eth_requestAccounts',
+      });
+      if (accounts.length === 0) {
+        throw new Error('No accounts found');
+      }
+
+      // Create signer
+      const signer = await provider.getSigner();
+      console.log('Connected address:', await signer.getAddress());
+      return signer;
+    } catch (error) {
+      console.error('Connection failed:', error);
+      return null;
+    }
+  }
+
   const handleWalletConnect = async () => {
-    return measure(async () => {
-      try {
-        if (typeof window !== 'undefined' && window.solana && window.solana.isPhantom) {
-          const response = await window.solana.connect();
-          const walletAddr = response.publicKey.toString();
-          const message = `Sign this message to authenticate with aichars.fun: ${Date.now()}`;
-          const encodedMessage = new TextEncoder().encode(message);
-          const signedMessage = await window.solana.signMessage(encodedMessage, 'utf8');
-          const authResponse = await fetch('/api/auth/wallet', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              walletAddress: walletAddr,
-              signature: Array.from(signedMessage.signature),
-              message: message
-            })
-          });
-          if (authResponse.redirected) {
-            window.location.href = authResponse.url;
-          }
-        } else {
-          throw new Error('Please install Phantom wallet to continue');
-        }
-      } catch (error) {
-        throw error;
-      }
-    }, 'handleWalletConnect');
+    return measure(async () => {
+      const signer = await connectWallet();
+      if (signer) {
+        const walletAddr = await signer.getAddress();
+        const authResponse = await fetch('/api/auth/wallet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            walletAddress: walletAddr,
+          })
+        });
+
+        if (authResponse.redirected) {
+          window.location.href = authResponse.url;
+        }
+      }
+    }, 'handleWalletConnect');
   };
-  const handleAnonymousConnect = () => {
+    const handleAnonymousConnect = () => {
     return measure(async () => {
       try {
         const authResponse = await fetch('/api/auth/anonymous', {

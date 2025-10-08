@@ -1,7 +1,4 @@
-import { Keypair, PublicKey } from "@solana/web3.js";
-import { ProgressUpdate } from '@ments/ai';
-import dedent from 'dedent';
-import nacl from "tweetnacl";
+
 import { db, derivedData } from '../db';
 import {
   personalityCreationAgent,
@@ -234,13 +231,7 @@ export async function handleApiRequest(req: Request, measure: MeasureFunction) {
         return db.personalities.insert(newPersonality);
       }, `Insert new personality (${name})`);
 
-      const keypair = Keypair.generate();
-      await measure(async () => {
-        return personality.wallets.push({
-          publicKey: keypair.publicKey.toString(),
-          privateKey: JSON.stringify(Array.from(keypair.secretKey)),
-        });
-      }, `Create wallet for personality ${personality.id}`);
+
 
       return Response.json(serializePersonality(personality));
     } catch (err) {
@@ -395,29 +386,9 @@ export async function handleApiRequest(req: Request, measure: MeasureFunction) {
 
   if (req.method === 'POST' && path === '/api/auth/wallet') {
     try {
-      const { walletAddress, signature, message } = await req.json();
-      if (!walletAddress || !signature || !message) {
-        return errorResponse('Wallet address, signature, and message are required', 401);
-      }
-
-      // Verify message structure and timestamp
-      if (!message.startsWith('Sign this message to authenticate with aichars.fun:')) {
-        return errorResponse('Invalid message format', 401);
-      }
-      const timestamp = parseInt(message.split(': ')[2], 10);
-      if (Date.now() - timestamp > 5 * 60 * 1000) { // 5 minute tolerance
-        return errorResponse('Signature expired', 401);
-      }
-
-      // Verify signature
-      const messageBytes = new TextEncoder().encode(message);
-      const publicKeyBytes = new PublicKey(walletAddress).toBytes();
-      const signatureBytes = new Uint8Array(signature);
-
-      const verified = nacl.sign.detached.verify(messageBytes, signatureBytes, publicKeyBytes);
-
-      if (!verified) {
-        return errorResponse('Invalid signature', 401);
+      const { walletAddress } = await req.json();
+      if (!walletAddress) {
+        return errorResponse('Wallet address is required', 401);
       }
 
       const sessionToken = Math.random().toString(36).substring(2, 15);
@@ -438,10 +409,11 @@ export async function handleApiRequest(req: Request, measure: MeasureFunction) {
         });
       }, `Create wallet session for ${walletAddress}`);
 
-      return Response.json({
-        walletAddress: walletAddress,
-        sessionToken: sessionToken,
-        isAuthenticated: true,
+      return new Response(null, {
+        status: 302,
+        headers: {
+          'Location': `/?token=${sessionToken}`,
+        },
       });
     } catch (error) {
       return errorResponse('Authentication failed', 500);

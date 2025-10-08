@@ -14,7 +14,7 @@ import type { DB } from "./schemas.types";
 import { measure } from "@ments/utils";
 
 // Initialize database
-const dbPath = path.join(process.cwd(), 'db-july15.sqlite');
+const dbPath = path.join(process.cwd(), process.env.DB_PATH);
 
 export const db: DB = new SatiDB(dbPath, tables);
 
