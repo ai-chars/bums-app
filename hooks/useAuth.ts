@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { MeasureFunction } from '../types';
 import { ethers } from 'ethers';
 
-const provider = new ethers.BrowserProvider(window.ethereum);
+
 
 async function checkMetaMask(): Promise<boolean> {
   if (typeof window.ethereum === 'undefined') {
@@ -129,7 +129,8 @@ export const useAuth = (measure: MeasureFunction) => {
         throw new Error('No accounts found');
       }
 
-      // Create signer
+      // Create provider and signer
+      const provider = new ethers.BrowserProvider(window.ethereum);
       const signer = await provider.getSigner();
       console.log('Connected address:', await signer.getAddress());
       return signer;

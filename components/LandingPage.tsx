@@ -14,6 +14,14 @@ const LandingPage: React.FC<LandingPageProps> = ({ onWalletConnect, onAnonymousC
       <header className="relative z-10 px-6 py-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
+            <img
+              src={window.SERVER_DATA.logoPath}
+              alt="aichars.fun"
+              className="w-8 h-8 rounded-lg"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
             <span className="text-2xl font-bold text-slate-100">
               aichars.fun
             </span>

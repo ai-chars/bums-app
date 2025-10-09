@@ -46,7 +46,8 @@ serve(async (req) => {
             serverData: {
               message: "Hello from aichars.fun!",
               timestamp: new Date().toISOString(),
-              logoPath
+              logoPath,
+              ca: "0x12ab968400e5a7ac9c87eb589382d0a74f414444"
             }
           }), {
             headers: {
